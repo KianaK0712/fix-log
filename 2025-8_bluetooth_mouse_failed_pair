@@ -1,0 +1,51 @@
+# Problem
+Bluetooth mouse instantly failed to pair on kali linux.
+
+#Environment
+OS: Kali Linux 2025.2
+Device:Bon.ELK bluetooth mouse
+Bluetooth controller: Intel AX200
+
+
+#Cause
+Mouse does't support ERTM (enhanced re-transmission mode) --> paring has fails before even starts
+
+
+
+#how did i realise it
+when i scan on bluetoothctl, i could see mouse MAC (it was listed)
+BUT when i run "pair <MAC>", the got the response "paring failed" instantly, straight away
+
+--> that told me 
+1. the mouse was discoverable (as it was listed)
+2. but paring process didn't even begin
+3. means the prblem was NOT mouse but it was at laptop's "bluetooth stack level"
+
+Founs lots of reports about ERTM causing paring failures with CERTAIN HID devices on Linux
+--> i needed to disable ERTM
+
+
+#Fix
+1. disable ERTM       
+'''bash
+echo Y | sudo tee /sys/module/bluetooth/parameters/disable_ertm
+
+2. restart BT
+sudo systemctl restart bluetooth
+
+3. pair in bluetoothctl
+bluetoothctl
+power on #turn on bluetooth adapter
+agent on #enables the paring "agnet"
+default-agent #tells linux to use the agent i just turned on
+
+
+
+
+
+
+
+
+
+
+
